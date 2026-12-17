@@ -1,0 +1,461 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "loyalty-engine",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8811/api"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/session": {
+      "post": {
+        "summary": "建立示範工作階段",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超過限流"
+          }
+        }
+      }
+    },
+    "/wallet": {
+      "get": {
+        "summary": "讀取點數帳本",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "integer"
+                    },
+                    "lots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "start": {
+                            "type": "integer"
+                          },
+                          "end": {
+                            "type": "integer"
+                          },
+                          "qty": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "start",
+                          "end",
+                          "qty"
+                        ]
+                      }
+                    },
+                    "orders": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "request": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^T[0-9]{1,8}$"
+                                  },
+                                  "day": {
+                                    "type": "integer",
+                                    "minimum": 5,
+                                    "maximum": 50
+                                  },
+                                  "action": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pay"
+                                    ]
+                                  },
+                                  "price": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000
+                                  },
+                                  "coupon": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100000
+                                  },
+                                  "points": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 230
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "day",
+                                  "action",
+                                  "price",
+                                  "coupon",
+                                  "points"
+                                ]
+                              },
+                              "cash": {
+                                "type": "integer"
+                              },
+                              "used": {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  {
+                                    "type": "array",
+                                    "maxItems": 0
+                                  }
+                                ]
+                              },
+                              "refund": {
+                                "type": "object",
+                                "properties": {
+                                  "day": {
+                                    "type": "integer"
+                                  },
+                                  "restored": {
+                                    "type": "integer"
+                                  },
+                                  "expired": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "day",
+                                  "restored",
+                                  "expired"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "request",
+                              "cash",
+                              "used"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "array",
+                          "maxItems": 0
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "lots",
+                    "orders"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "憑證或簽章無效"
+          }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "summary": "付款或全額退貨",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "integer"
+                    },
+                    "lots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "start": {
+                            "type": "integer"
+                          },
+                          "end": {
+                            "type": "integer"
+                          },
+                          "qty": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "start",
+                          "end",
+                          "qty"
+                        ]
+                      }
+                    },
+                    "orders": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "request": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^T[0-9]{1,8}$"
+                                  },
+                                  "day": {
+                                    "type": "integer",
+                                    "minimum": 5,
+                                    "maximum": 50
+                                  },
+                                  "action": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pay"
+                                    ]
+                                  },
+                                  "price": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000
+                                  },
+                                  "coupon": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100000
+                                  },
+                                  "points": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 230
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "day",
+                                  "action",
+                                  "price",
+                                  "coupon",
+                                  "points"
+                                ]
+                              },
+                              "cash": {
+                                "type": "integer"
+                              },
+                              "used": {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  {
+                                    "type": "array",
+                                    "maxItems": 0
+                                  }
+                                ]
+                              },
+                              "refund": {
+                                "type": "object",
+                                "properties": {
+                                  "day": {
+                                    "type": "integer"
+                                  },
+                                  "restored": {
+                                    "type": "integer"
+                                  },
+                                  "expired": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "day",
+                                  "restored",
+                                  "expired"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "request",
+                              "cash",
+                              "used"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "array",
+                          "maxItems": 0
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "lots",
+                    "orders"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "交易或狀態衝突"
+          },
+          "422": {
+            "description": "參數無效"
+          },
+          "401": {
+            "description": "憑證或簽章無效"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^T[0-9]{1,8}$"
+                      },
+                      "day": {
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 50
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "pay"
+                        ]
+                      },
+                      "price": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                      },
+                      "coupon": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "points": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 230
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "day",
+                      "action",
+                      "price",
+                      "coupon",
+                      "points"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^T[0-9]{1,8}$"
+                      },
+                      "day": {
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 50
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "refund"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "day",
+                      "action"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
